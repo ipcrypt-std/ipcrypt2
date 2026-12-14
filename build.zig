@@ -28,12 +28,29 @@ pub fn build(b: *std.Build) void {
         .source_dir = b.path("src/include"),
     });
 
-    const translate_c = b.addTranslateC(.{
-        .root_source_file = b.path("src/include/ipcrypt2.h"),
-        .target = target,
-        .optimize = optimize,
-    });
-    translate_c.addIncludePath(b.path("src/include"));
+    const test_step = b.step("test", "Run library tests");
+
+    const ipcrypt2_h = b.path("src/include/ipcrypt2.h");
+    const ipcrypt2_c_mod = if (@hasDecl(std.Build, "addTranslateC")) c: {
+        const translate_c = b.addTranslateC(.{
+            .root_source_file = ipcrypt2_h,
+            .target = target,
+            .optimize = optimize,
+        });
+        translate_c.addIncludePath(b.path("src/include"));
+        break :c translate_c.createModule();
+    } else c: {
+        const dep = b.dependencyStep(test_step, "translate_c", .{}) orelse return;
+        const translate_c = b.lazyImport(@This(), "translate_c") orelse return;
+        const translator: translate_c.Translator = .init(b, dep, .{
+            .c_source_file = ipcrypt2_h,
+            .target = target,
+            .optimize = optimize,
+            .default_init = true,
+        });
+        translator.addIncludePath(b.path("src/include"));
+        break :c translator.mod;
+    };
 
     const main_tests = b.addTest(
         .{ .root_module = b.createModule(
@@ -42,7 +59,7 @@ pub fn build(b: *std.Build) void {
                 .target = target,
                 .optimize = optimize,
                 .imports = &.{
-                    .{ .name = "ipcrypt2", .module = translate_c.createModule() },
+                    .{ .name = "ipcrypt2", .module = ipcrypt2_c_mod },
                 },
             },
         ) },
@@ -55,7 +72,5 @@ pub fn build(b: *std.Build) void {
     }
 
     const run_main_tests = b.addRunArtifact(main_tests);
-
-    const test_step = b.step("test", "Run library tests");
     test_step.dependOn(&run_main_tests.step);
 }

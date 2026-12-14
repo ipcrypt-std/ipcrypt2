@@ -3,7 +3,13 @@
     .version = "1.1.13",
     .fingerprint = 0xb4b3210fcee63377,
     .minimum_zig_version = "0.15.0",
-    .dependencies = .{},
+    .dependencies = .{
+        .translate_c = .{
+            .url = "git+https://github.com/jedisct1/translate-c#9ebde450d900ca6893588c7ea2abe2f935a5daa9",
+            .hash = "translate_c-3.0.0-dev.4-Q_BUWjBrBwDgcusZ10l31JNCK7BwoeU8VE1vX76_AfA7",
+            .lazy = true,
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",
