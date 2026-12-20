@@ -109,11 +109,11 @@ typedef uint64x2_t BlockVec;
 /**
  * Load 16 bytes from memory into a NEON register.
  */
-#    define LOAD128(a) vld1q_u64((const uint64_t *) (const void *) (a))
+#    define LOAD128(a) vreinterpretq_u64_u8(vld1q_u8(a))
 /**
  * Store 16 bytes from a NEON register into memory.
  */
-#    define STORE128(a, b) vst1q_u64((uint64_t *) (void *) (a), (b))
+#    define STORE128(a, b) vst1q_u8((a), vreinterpretq_u8_u64(b))
 /**
  * Perform one round of AES encryption (no final round) on block_vec with rkey.
  */
@@ -164,7 +164,7 @@ typedef uint64x2_t BlockVec;
  * Expand the 8-byte tweak into a 128-bit NEON register.
  */
 #    define TWEAK_EXPAND(tweak) \
-        vreinterpretq_u8_u32(vmovl_u16(vld1_u16((const uint16_t *) (tweak))));
+        vreinterpretq_u8_u32(vmovl_u16(vreinterpret_u16_u8(vld1_u8(tweak))));
 
 /**
  * Shift an entire 128-bit block left by 1 bit.
