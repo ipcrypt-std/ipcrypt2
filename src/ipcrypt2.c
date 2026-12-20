@@ -118,24 +118,24 @@ typedef uint64x2_t BlockVec;
  * Perform one round of AES encryption (no final round) on block_vec with rkey.
  */
 #    define AES_XENCRYPT(block_vec, rkey) \
-        vreinterpretq_u64_u8(vaesmcq_u8(vaeseq_u8(rkey, vreinterpretq_u8_u64(block_vec))))
+        vreinterpretq_u64_u8(vaesmcq_u8(vaeseq_u8(vreinterpretq_u8_u64(rkey), vreinterpretq_u8_u64(block_vec))))
 /**
  * Perform the final AES encryption round on block_vec with rkey.
  * The final round excludes the MixColumns step.
  */
 #    define AES_XENCRYPTLAST(block_vec, rkey) \
-        vreinterpretq_u64_u8(vaeseq_u8(rkey, vreinterpretq_u8_u64(block_vec)))
+        vreinterpretq_u64_u8(vaeseq_u8(vreinterpretq_u8_u64(rkey), vreinterpretq_u8_u64(block_vec)))
 /**
  * Perform one round of AES decryption (no final round) on block_vec with rkey.
  */
 #    define AES_XDECRYPT(block_vec, rkey) \
-        vreinterpretq_u64_u8(vaesimcq_u8(vaesdq_u8(rkey, vreinterpretq_u8_u64(block_vec))))
+        vreinterpretq_u64_u8(vaesimcq_u8(vaesdq_u8(vreinterpretq_u8_u64(rkey), vreinterpretq_u8_u64(block_vec))))
 /**
  * Perform the final AES decryption round on block_vec with rkey.
  * The final round excludes the InverseMixColumns step.
  */
 #    define AES_XDECRYPTLAST(block_vec, rkey) \
-        vreinterpretq_u64_u8(vaesdq_u8(rkey, vreinterpretq_u8_u64(block_vec)))
+        vreinterpretq_u64_u8(vaesdq_u8(vreinterpretq_u8_u64(rkey), vreinterpretq_u8_u64(block_vec)))
 /**
  * XOR two 128-bit blocks.
  */
@@ -159,12 +159,12 @@ typedef uint64x2_t BlockVec;
 /**
  * Invert an AES round key for decryption.
  */
-#    define RKINVERT(rkey) vaesimcq_u8(rkey)
+#    define RKINVERT(rkey) vreinterpretq_u64_u8(vaesimcq_u8(vreinterpretq_u8_u64(rkey)))
 /**
  * Expand the 8-byte tweak into a 128-bit NEON register.
  */
 #    define TWEAK_EXPAND(tweak) \
-        vreinterpretq_u8_u32(vmovl_u16(vreinterpret_u16_u8(vld1_u8(tweak))));
+        vreinterpretq_u64_u32(vmovl_u16(vreinterpret_u16_u8(vld1_u8(tweak))))
 
 /**
  * Shift an entire 128-bit block left by 1 bit.
