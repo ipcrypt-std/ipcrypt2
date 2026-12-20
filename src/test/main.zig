@@ -62,7 +62,7 @@ test "binary ip deterministic encryption and decryption" {
 test "binary ip non-deterministic encryption and decryption" {
     const ip: [16]u8 = .{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
     const key = "0123456789abcdef";
-    const tweak: [8]u8 = .{ 1, 2, 3, 4, 5, 6, 7, 8 };
+    const tweak: [8]u8 = .{ 8, 7, 6, 5, 4, 3, 2, 1 };
     var st: ipcrypt.IPCrypt = undefined;
     ipcrypt.ipcrypt_init(&st, key);
     defer ipcrypt.ipcrypt_deinit(&st);
@@ -72,6 +72,10 @@ test "binary ip non-deterministic encryption and decryption" {
     var decrypted_ip: [16]u8 = undefined;
     ipcrypt.ipcrypt_nd_decrypt_ip16(&st, &decrypted_ip, &encrypted_ip);
     try testing.expectEqualSlices(u8, &ip, &decrypted_ip);
+
+    var buf = ip ++ tweak;
+    ipcrypt.ipcrypt_nd_encrypt_ip16(&st, &buf, &buf, &buf[16]);
+    try testing.expectEqualSlices(u8, &encrypted_ip, &buf);
 }
 
 test "equivalence between AES and KIASU-BC with tweak=0*" {
@@ -95,7 +99,7 @@ test "equivalence between AES and KIASU-BC with tweak=0*" {
 test "binary ip NDX encryption and decryption" {
     const ip: [16]u8 = .{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
     const key = "0123456789abcdef1032547698badcfe";
-    const tweak: [16]u8 = .{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+    const tweak: [16]u8 = .{ 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 };
     var st: ipcrypt.IPCryptNDX = undefined;
     _ = ipcrypt.ipcrypt_ndx_init(&st, key);
     defer ipcrypt.ipcrypt_ndx_deinit(&st);
@@ -104,6 +108,10 @@ test "binary ip NDX encryption and decryption" {
     var decrypted_ip: [16]u8 = undefined;
     ipcrypt.ipcrypt_ndx_decrypt_ip16(&st, &decrypted_ip, &encrypted_ip);
     try testing.expectEqualSlices(u8, &ip, &decrypted_ip);
+
+    var buf = ip ++ tweak;
+    ipcrypt.ipcrypt_ndx_encrypt_ip16(&st, &buf, &buf, &buf[16]);
+    try testing.expectEqualSlices(u8, &encrypted_ip, &buf);
 }
 
 test "ip string NDX encryption and decryption" {

@@ -1363,15 +1363,16 @@ ipcrypt_nd_encrypt_ip16(const IPCrypt *ipcrypt, uint8_t ndip[IPCRYPT_NDIP_BYTES]
                         const uint8_t ip16[16], const uint8_t random[IPCRYPT_TWEAKBYTES])
 {
     AesState st;
+    uint8_t  tweak[IPCRYPT_TWEAKBYTES];
 
     COMPILER_ASSERT(IPCRYPT_NDIP_BYTES == 16 + IPCRYPT_TWEAKBYTES);
     memcpy(&st, ipcrypt->opaque, sizeof st);
-    // Copy the tweak into the first 8 bytes.
-    memcpy(ndip, random, IPCRYPT_TWEAKBYTES);
-    // Copy the IP into the next 16 bytes.
-    memcpy(ndip + IPCRYPT_TWEAKBYTES, ip16, 16);
+    // ndip may overlap ip16 and random
+    memcpy(tweak, random, IPCRYPT_TWEAKBYTES);
+    memmove(ndip + IPCRYPT_TWEAKBYTES, ip16, 16);
     // Encrypt the IP portion with the tweak.
-    aes_encrypt_with_tweak(ndip + IPCRYPT_TWEAKBYTES, &st, random);
+    aes_encrypt_with_tweak(ndip + IPCRYPT_TWEAKBYTES, &st, tweak);
+    memcpy(ndip, tweak, IPCRYPT_TWEAKBYTES);
 }
 
 /**
@@ -1449,15 +1450,16 @@ ipcrypt_ndx_encrypt_ip16(const IPCryptNDX *ipcrypt, uint8_t ndip[IPCRYPT_NDX_NDI
                          const uint8_t ip16[16], const uint8_t random[IPCRYPT_NDX_TWEAKBYTES])
 {
     NDXState st;
+    uint8_t  tweak[IPCRYPT_NDX_TWEAKBYTES];
 
     COMPILER_ASSERT(IPCRYPT_NDX_NDIP_BYTES == 16 + IPCRYPT_NDX_TWEAKBYTES);
     memcpy(&st, ipcrypt->opaque, sizeof st);
-    // Copy the tweak into the first 8 bytes.
-    memcpy(ndip, random, IPCRYPT_NDX_TWEAKBYTES);
-    // Copy the IP into the next 16 bytes.
-    memcpy(ndip + IPCRYPT_NDX_TWEAKBYTES, ip16, 16);
+    // ndip may overlap ip16 and random
+    memcpy(tweak, random, IPCRYPT_NDX_TWEAKBYTES);
+    memmove(ndip + IPCRYPT_NDX_TWEAKBYTES, ip16, 16);
     // Encrypt the IP portion with the tweak.
-    aes_xex_encrypt(ndip + IPCRYPT_NDX_TWEAKBYTES, &st, random);
+    aes_xex_encrypt(ndip + IPCRYPT_NDX_TWEAKBYTES, &st, tweak);
+    memcpy(ndip, tweak, IPCRYPT_NDX_TWEAKBYTES);
 }
 
 /**
